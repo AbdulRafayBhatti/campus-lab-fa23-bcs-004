@@ -1,0 +1,44 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> campus-lab-loans@1.0.0 build
+> next build
+
+   ▲ Next.js 15.5.31
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 4.7s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/6) ...
+   Generating static pages (1/6) 
+   Generating static pages (2/6) 
+   Generating static pages (4/6) 
+ ✓ Generating static pages (6/6)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                      171 B         106 kB
+├ ○ /_not-found                            143 B         103 kB
+├ ƒ /api/auth/[...nextauth]                143 B         103 kB
+├ ƒ /api/bookings                          143 B         103 kB
+├ ƒ /api/bookings/[id]/status              143 B         103 kB
+├ ƒ /api/bookings/mine                     143 B         103 kB
+├ ƒ /api/health                            143 B         103 kB
+├ ƒ /api/resources                         143 B         103 kB
+├ ƒ /api/staff/bookings                    143 B         103 kB
+├ ƒ /dashboard                           3.66 kB         117 kB
+├ ƒ /login                                1.4 kB         117 kB
+├ ƒ /resources                             162 B         106 kB
+├ ● /resources/[id]                        171 B         106 kB
+└ ƒ /staff                               2.13 kB         115 kB
++ First Load JS shared by all             103 kB
+  ├ chunks/255-7494a9ede854e6b1.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.92 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

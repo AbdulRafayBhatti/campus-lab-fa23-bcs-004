@@ -1,0 +1,25 @@
+const { app,request,startDb,stopDb,clearDb,bearer }=require('./helpers');
+const User=require('../src/models/User');
+const Equipment=require('../src/models/Equipment');
+beforeAll(startDb);
+afterAll(stopDb);
+beforeEach(clearDb);
+test('v1 public catalogue, student loan rule, validation, staff-only and forward transitions',async()=>{
+ const student=await User.create({name:'Exam Student',username:'student1',email:'student1@test.com',password:'pass1234',role:'student'});
+ await User.create({name:'Exam Staff',username:'staff1',email:'staff1@test.com',password:'pass1234',role:'staff'});
+ const eq=await Equipment.create({name:'Oscilloscope',description:'Measurement',category:'Electronics',total_quantity:2,available_quantity:2});
+ const login=await request(app).post('/api/v1/auth/login').send({username:'student1',password:'pass1234'}).expect(200);
+ const staff=await request(app).post('/api/v1/auth/login').send({username:'staff1',password:'pass1234'}).expect(200);
+ expect(login.body.user.role).toBe('student');expect(login.body.user.id).toBe(student.id);expect(login.body.user.password).toBeUndefined();
+ const cat=await request(app).get('/api/v1/resources?q=Oscill&page=1&limit=1').expect(200);
+ expect(cat.body.meta).toEqual({page:1,limit:1,total:1,totalPages:1});expect(cat.body.data[0].id).toBe(eq.id);
+ await request(app).get('/api/v1/resources/invalid').expect(404);
+ const data={equipment_id:eq.id,quantity:1,expected_return_date:new Date(Date.now()+86400000).toISOString()};
+ const loan=await request(app).post('/api/v1/bookings').set(bearer(login.body.accessToken)).send(data).expect(201);
+ await request(app).post('/api/v1/bookings').set(bearer(login.body.accessToken)).send({...data,quantity:2}).expect(409);
+ await request(app).post('/api/v1/bookings').set(bearer(login.body.accessToken)).send({...data,quantity:0}).expect(422);
+ await request(app).get('/api/v1/bookings/mine').set(bearer(login.body.accessToken)).expect(200);
+ await request(app).get('/api/v1/bookings').set(bearer(login.body.accessToken)).expect(403);
+ await request(app).patch('/api/v1/bookings/'+loan.body.data.id+'/status').set(bearer(staff.body.accessToken)).send({status:'confirmed'}).expect(200);
+ await request(app).patch('/api/v1/bookings/'+loan.body.data.id+'/status').set(bearer(staff.body.accessToken)).send({status:'pending'}).expect(409);
+});

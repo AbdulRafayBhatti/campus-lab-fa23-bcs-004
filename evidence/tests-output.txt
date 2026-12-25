@@ -1,0 +1,45 @@
+$ npm test
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> campus-lab-loans@1.0.0 test
+> jest --runInBand && node tests/integration.mjs
+
+PASS tests/components.test.tsx
+  ✓ BookingForm shows validation for empty required fields and does not submit (117 ms)
+  ✓ ResourceCard displays actual availability and links to the resource detail (49 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        1.043 s, estimated 2 s
+Ran all test suites.
+PASS Route Handler: unauthenticated /api/bookings/mine returns 401
+PASS Route Handler: authenticated student returns 200
+PASS Loan creation: 201, listed, 409 conflict and original error message
+PASS Server-side roles and forward-only status transitions
+PASS Health: 200/503 and correlation-ID response header
+PASS Correlation evidence: actual curl request and matching Pino log lines
+PASS Unknown resource renders custom 404
+Supertest integration checks passed (isolated upstream fixture).
+
+$ E2E_PRODUCTION=1 npm run test:e2e
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> campus-lab-loans@1.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:291) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:300) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:313) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:334) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/booking.spec.ts:2:1 › student requests a loan, sees optimistic result, and 409 rolls back; staff can confirm (6.4s)
+
+  1 passed (8.5s)

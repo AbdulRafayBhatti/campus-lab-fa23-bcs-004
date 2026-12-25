@@ -1,0 +1,14 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/equipmentController');
+const { authenticate, authorize } = require('../middleware/auth');
+const validateObjectId = require('../middleware/validateObjectId');
+const bookingCtrl = require('../controllers/bookingController');
+router.use(authenticate);
+router.get('/categories', ctrl.categories);
+router.get('/', ctrl.list);
+router.get('/:id', validateObjectId(), ctrl.getOne);
+router.post('/', authorize('staff', 'admin'), ctrl.create);
+router.put('/:id', authorize('staff', 'admin'), validateObjectId(), ctrl.update);
+router.delete('/:id', authorize('staff', 'admin'), validateObjectId(), ctrl.remove);
+router.get('/:id/booking', authorize('staff', 'admin'), validateObjectId(), bookingCtrl.listForEquipment);
+module.exports = router;

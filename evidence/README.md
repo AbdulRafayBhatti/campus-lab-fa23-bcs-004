@@ -1,0 +1,2 @@
+# Evidence
+These screenshots and logs are local automated verification artifacts generated against the isolated API test fixture (not a hosted deployment). Record fresh screenshots using the actual published backend and Vercel site when submitting the exam. `tests.png` is a visual capture of the actual saved command output; original text is in `tests-output.txt`. `logs.txt` contains real curl output and Pino lines from the integration check.

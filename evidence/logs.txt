@@ -1,0 +1,23 @@
+Local integration test against the isolated upstream API fixture.
+
+$ curl -i -H "x-correlation-id: exam-FA23-BCS-004" http://127.0.0.1:3100/api/health
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+X-Frame-Options: DENY
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+x-correlation-id: exam-FA23-BCS-004
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/json
+Date: Fri, 25 Dec 2026 13:17:37 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"status":"ok","uptime":17.088247155,"timestamp":"2026-12-25T13:17:37.295Z","dependencies":{"api":"up"}}
+
+Structured Pino output (matching correlation ID):
+{"level":30,"time":1798204657286,"correlationId":"exam-FA23-BCS-004","method":"GET","path":"/api/health","msg":"request.received"}
+{"level":30,"time":1798204657286,"correlationId":"exam-FA23-BCS-004","path":"/api/health","action":"pass","msg":"middleware.completed"}
+{"level":30,"time":1798204657293,"correlationId":"exam-FA23-BCS-004","method":"GET","path":"/api/health","msg":"handler.started"}
+{"level":30,"time":1798204657295,"correlationId":"exam-FA23-BCS-004","status":200,"durationMs":2,"msg":"handler.finished"}

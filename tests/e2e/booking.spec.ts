@@ -1,0 +1,27 @@
+import {test,expect} from '@playwright/test';
+test('student requests a loan, sees optimistic result, and 409 rolls back; staff can confirm',async({page,request})=>{
+ await page.goto('/');await expect(page.getByRole('heading',{name:/The right equipment/})).toBeVisible();await expect(page.getByRole('link',{name:'Sign in'})).toBeVisible();await page.screenshot({path:'evidence/01-landing.png',fullPage:true});
+ await page.goto('/resources');await expect(page.getByRole('heading',{name:'Equipment catalogue'})).toBeVisible();await expect(page.getByRole('link',{name:'Sign in'})).toBeVisible();
+ await page.screenshot({path:'evidence/02-catalogue.png',fullPage:true});
+ await page.getByRole('link',{name:'Next'}).click();await expect(page).toHaveURL(/page=2/);await page.getByRole('link',{name:'Previous'}).click();await expect(page).toHaveURL(/page=1/);
+ await page.getByRole('textbox',{name:'Search equipment'}).fill('Arduino');await page.getByRole('button',{name:'Search',exact:true}).click();await expect(page.getByRole('heading',{name:'Arduino Uno Kit'})).toBeVisible();await expect(page.getByRole('heading',{name:'Digital Oscilloscope'})).not.toBeVisible();
+ await page.getByRole('link',{name:'View details'}).click();await expect(page.getByRole('heading',{name:'Arduino Uno Kit'})).toBeVisible();await page.screenshot({path:'evidence/03-detail.png',fullPage:true});
+ await page.getByRole('link',{name:'Request a loan'}).click();await expect(page).toHaveURL(/\/login/);await expect(page.getByRole('button',{name:'Sign in'})).toBeEnabled();await page.screenshot({path:'evidence/08-login.png',fullPage:true});
+ await page.getByLabel('Username').fill('student1');await page.getByLabel('Password').fill('pass1234');await page.getByRole('button',{name:'Sign in'}).click();await expect(page).toHaveURL(/\/dashboard/,{timeout:15000});
+ await expect(page.getByRole('heading',{name:'My equipment loans'})).toBeVisible();await expect(page.getByRole('combobox',{name:'Equipment',exact:true})).toHaveValue('arduino');
+ const future=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+ await page.getByLabel('Quantity').fill('2');await page.getByLabel('Expected return date').fill(future);
+ await page.getByRole('button',{name:'Request equipment loan'}).click();await expect(page.getByText('Saving…')).toBeVisible();await page.screenshot({path:'evidence/09-optimistic.png',fullPage:true});
+ await expect(page.getByText('Loan request created successfully.')).toBeVisible();await expect(page.getByRole('table').getByText('Arduino Uno Kit')).toBeVisible();
+ await page.screenshot({path:'evidence/04-dashboard.png',fullPage:true});
+ await page.getByLabel('Quantity').fill('999');await page.getByRole('button',{name:'Request equipment loan'}).click();await expect(page.getByText('Saving…')).toBeVisible();
+ await expect(page.locator('p[role=alert]')).toContainText('Not enough units left');await expect(page.getByRole('table').locator('tbody tr')).toHaveCount(1);await page.screenshot({path:'evidence/05-conflict-rollback.png',fullPage:true});
+ expect((await page.request.get('/api/staff/bookings')).status()).toBe(403);
+ await page.goto('/staff');await expect(page).toHaveURL(/\/dashboard\?forbidden=1/);
+ await page.getByRole('button',{name:'Sign out'}).click();await expect(page.getByRole('link',{name:'Sign in'})).toBeVisible();await page.goto('/login');await page.getByLabel('Username').fill('staff1');await page.getByLabel('Password').fill('pass1234');await page.getByRole('button',{name:'Sign in'}).click();await expect(page).toHaveURL(/\/staff/,{timeout:15000});
+ await expect(page.getByRole('table').getByText('Arduino Uno Kit')).toBeVisible();await page.getByLabel('Change status for Arduino Uno Kit').selectOption('confirmed');await expect(page.getByRole('table').getByText('confirmed',{exact:true})).toBeVisible();await page.screenshot({path:'evidence/06-staff.png',fullPage:true});
+ const health=await request.get('/api/health',{headers:{'x-correlation-id':'exam-FA23-BCS-004'}});expect(health.status()).toBe(200);expect(health.headers()['x-correlation-id']).toBe('exam-FA23-BCS-004');
+ await request.post('http://127.0.0.1:5100/__test/health',{data:{healthy:false}});
+ expect((await request.get('/api/health')).status()).toBe(503);await request.post('http://127.0.0.1:5100/__test/health',{data:{healthy:true}});
+ const notFound=await page.goto('/resources/does-not-exist');await expect(page.getByRole('heading',{name:'Equipment not found'})).toBeVisible();expect(notFound?.status()).toBe(404);await page.screenshot({path:'evidence/07-not-found.png',fullPage:true});
+});
